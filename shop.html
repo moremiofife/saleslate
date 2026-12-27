@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Order directly on WhatsApp — browse prices, pick quantities, choose delivery area, and send your itemized order in one tap." />
+  <title>Customer Shop — Order on WhatsApp | SaleSlate Demo</title>
+  <style>
+    /* ============================================================
+       PUBLIC CUSTOMER STOREFRONT — Zero internal sales/profit/debtor data.
+       Safe to put directly in Instagram bio or WhatsApp Business greeting.
+       ============================================================ */
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface-muted: #f2f1ec;
+      --ink: #141917;
+      --ink-secondary: #4a5450;
+      --ink-tertiary: #66706b;
+      --border: #d5d8d3;
+      --border-strong: #8d9691;
+      --accent: #0c6b4d;
+      --accent-hover: #09523b;
+      --accent-soft: #e6f2ed;
+      --accent-ink: #ffffff;
+      --wa: #127841;
+      --wa-hover: #0e5f33;
+      --warn: #9a5200;
+      --warn-soft: #fcf2e3;
+      --warn-line: #d9a05b;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 20, 0.05);
+      --shadow-md: 0 2px 6px rgba(17, 24, 20, 0.06), 0 10px 26px rgba(17, 24, 20, 0.07);
+      --shadow-lg: 0 6px 18px rgba(17, 24, 20, 0.16), 0 20px 44px rgba(17, 24, 20, 0.18);
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --radius-pill: 999px;
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --target: 2.25rem;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @media (pointer: coarse) {
+      :root { --target: 2.75rem; }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #101412;
+        --surface: #171c19;
+        --surface-muted: #202723;
+        --ink: #eef1ef;
+        --ink-secondary: #aeb7b2;
+        --ink-tertiary: #8d9791;
+        --border: #2c3530;
+        --border-strong: #5c6761;
+        --accent: #2db384;
+        --accent-hover: #44c597;
+        --accent-soft: #152e25;
+        --accent-ink: #071912;
+        --wa: #2ab56a;
+        --wa-hover: #3dc47a;
+        --warn: #e9aa55;
+        --warn-soft: #2e2416;
+        --warn-line: #8f6327;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #101412;
+      --surface: #171c19;
+      --surface-muted: #202723;
+      --ink: #eef1ef;
+      --ink-secondary: #aeb7b2;
+      --ink-tertiary: #8d9791;
+      --border: #2c3530;
+      --border-strong: #5c6761;
+      --accent: #2db384;
+      --accent-hover: #44c597;
+      --accent-soft: #152e25;
+      --accent-ink: #071912;
+      --wa: #2ab56a;
+      --wa-hover: #3dc47a;
+      --warn: #e9aa55;
+      --warn-soft: #2e2416;
+      --warn-line: #8f6327;
+      color-scheme: dark;
+    }
+
+    :root[data-theme="light"] { color-scheme: light; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-wrap: break-word;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { background: none; border: 0; padding: 0; cursor: pointer; }
+    svg { display: block; flex: none; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Header */
+    .store-bar {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 25;
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .bar-inner {
+      max-inline-size: 68rem;
+      margin-inline: auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; min-inline-size: 0; }
+    .mark {
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex: none;
+    }
+    .store-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .store-loc {
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-actions { display: flex; align-items: center; gap: 0.45rem; }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: max(2.25rem, var(--target));
+      block-size: max(2.25rem, var(--target));
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+    .icon-btn:hover { background: var(--surface-muted); color: var(--ink); }
+
+    /* Main */
+    .main {
+      max-inline-size: 68rem;
+      margin-inline: auto;
+      padding: 1.25rem 1rem calc(5.75rem + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      gap: 1.25rem;
+    }
+    @media (min-width: 640px) {
+      .main { padding: 1.75rem 1.5rem 3.5rem; }
+    }
+
+    .demo-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      padding: 0.625rem 0.9rem;
+      border-radius: var(--radius-md);
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-line);
+      font-size: 0.8125rem;
+    }
+    .demo-banner strong { color: var(--warn); }
+    .demo-banner a { color: var(--ink); font-weight: 600; text-decoration: underline; }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.25rem;
+      display: grid;
+      gap: 0.65rem;
+      box-shadow: var(--shadow-sm);
+    }
+    @media (min-width: 640px) {
+      .hero {
+        padding: 1.65rem 1.75rem;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 1rem 2rem;
+      }
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+    .hero p {
+      margin: 0.35rem 0 0;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      max-inline-size: 56ch;
+      text-wrap: pretty;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .dot-ok { inline-size: 0.45rem; block-size: 0.45rem; border-radius: 50%; background: var(--accent); }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (min-width: 880px) {
+      .layout { grid-template-columns: minmax(0, 1.55fr) minmax(19rem, 22.5rem); }
+      .sticky-basket { position: sticky; inset-block-start: 5.25rem; }
+    }
+
+    /* Controls */
+    .search-wrap { position: relative; }
+    .search-wrap svg {
+      position: absolute;
+      inset-inline-start: 0.75rem;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-tertiary);
+      pointer-events: none;
+    }
+    .search-wrap input { padding-inline-start: 2.3rem; }
+
+    input[type="text"],
+    input[type="search"],
+    input[type="tel"],
+    select,
+    textarea {
+      inline-size: 100%;
+      min-block-size: max(2.5rem, var(--target));
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9375rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+      border-color: var(--accent);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding-block: 0.1rem;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: none;
+      min-block-size: max(2.15rem, calc(var(--target) - 0.35rem));
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--ink); }
+    .chip[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+
+    /* Product Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+      gap: 0.75rem;
+    }
+    @media (max-width: 420px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: start;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.14s var(--ease), box-shadow 0.14s var(--ease);
+    }
+    .item:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+    .item.selected { border-color: var(--accent); background: var(--accent-soft); }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .mono {
+      inline-size: 2.15rem;
+      block-size: 2.15rem;
+      border-radius: 0.5rem;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .item.selected .mono { background: var(--accent); color: var(--accent-ink); }
+
+    .item-qty {
+      padding: 0.14rem 0.5rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .item-name {
+      margin: 0.45rem 0 0;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .item-desc {
+      margin: 0.25rem 0 0;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+    }
+
+    .item-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.5rem;
+      border-block-start: 1px solid var(--border);
+    }
+    .item-price {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .add-btn {
+      min-block-size: max(2rem, calc(var(--target) - 0.4rem));
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+    .add-btn:hover { background: var(--accent); color: var(--accent-ink); }
+    .item.selected .add-btn { background: var(--accent); color: var(--accent-ink); }
+
+    /* Basket Card */
+    .basket {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .basket-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.95rem 1.15rem;
+      border-block-end: 1px solid var(--border);
+    }
+    .basket-head h2 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+    .basket-body { padding: 1.15rem; display: grid; gap: 0.9rem; }
+
+    .cart-list { display: grid; gap: 0.65rem; max-block-size: 16rem; overflow-y: auto; }
+    .cart-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.5rem;
+      align-items: center;
+      padding-block-end: 0.65rem;
+      border-block-end: 1px solid var(--border);
+    }
+    .cart-row:last-child { border-block-end: 0; padding-block-end: 0; }
+    .c-name { font-size: 0.875rem; font-weight: 600; line-height: 1.25; }
+    .c-sub { font-size: 0.75rem; color: var(--ink-tertiary); }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .stepper button {
+      inline-size: max(1.9rem, calc(var(--target) - 0.5rem));
+      block-size: max(1.9rem, calc(var(--target) - 0.5rem));
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .stepper button:hover { background: var(--surface-muted); }
+    .stepper span { min-inline-size: 1.65rem; text-align: center; font-size: 0.8125rem; font-weight: 700; }
+
+    .field { display: grid; gap: 0.3rem; }
+    .field label { font-size: 0.8125rem; font-weight: 600; color: var(--ink-secondary); }
+    .err { font-size: 0.75rem; font-weight: 600; color: #a6261d; min-block-size: 1em; }
+
+    .totals {
+      border-block-start: 1px dashed var(--border-strong);
+      padding-block-start: 0.85rem;
+      display: grid;
+      gap: 0.25rem;
+    }
+    .t-line { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--ink-secondary); }
+    .t-grand { font-size: 1.2rem; font-weight: 800; color: var(--ink); margin-block-start: 0.2rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-block-size: max(2.6rem, var(--target));
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-decoration: none;
+      inline-size: 100%;
+    }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-wa:hover { background: var(--wa-hover); }
+    .btn-clear {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 0.25rem 0.45rem;
+      border-radius: 0.35rem;
+    }
+    .btn-clear:hover { background: var(--surface-muted); color: var(--ink); }
+
+    .empty {
+      text-align: center;
+      padding: 1.15rem 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Footer */
+    .foot {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--ink-tertiary);
+      padding-top: 0.5rem;
+    }
+    .foot a { color: var(--ink-secondary); }
+
+    /* Mobile floating bar */
+    .mob-bar { display: none; }
+    @media (max-width: 879px) {
+      .mob-bar.show {
+        position: fixed;
+        inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.7rem 0.9rem;
+        border-radius: var(--radius-md);
+        background: var(--ink);
+        color: var(--surface);
+        box-shadow: var(--shadow-lg);
+      }
+      .mob-bar button {
+        background: var(--accent);
+        color: var(--accent-ink);
+        padding: 0.5rem 0.9rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        min-block-size: 2.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="store-bar">
+    <div class="bar-inner">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">AK</span>
+        <div style="min-inline-size:0;">
+          <p class="store-title" id="store-name">Amina's Kitchen & Trays</p>
+          <div class="store-loc" id="store-loc">Wuse II & Gwarinpa · Abuja (FCT)</div>
+        </div>
+      </div>
+      <div class="bar-actions">
+        <button type="button" class="icon-btn" id="theme-btn" aria-label="Toggle dark or light mode">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="demo-banner">
+      <span><strong>Public Customer Page Demo</strong> (zero sales or private shop data exposed). Safe for IG bio & WhatsApp.</span>
+      <a href="./index.html">Owner Dashboard Demo →</a>
+    </div>
+
+    <section class="hero">
+      <div>
+        <h1>Fresh Food Trays, Small Chops & Weekend Packs</h1>
+        <p>Skip "DM for price." Pick your items below, choose your Abuja delivery area, and send your complete order straight to WhatsApp.</p>
+      </div>
+      <div class="hero-meta">
+        <span class="pill"><span class="dot-ok" aria-hidden="true"></span>Taking orders</span>
+        <span class="pill">Pickup or Dispatch</span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <!-- Catalog -->
+      <section style="display:grid; gap:0.875rem; min-inline-size:0;" aria-label="Menu and prices">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="q" placeholder="Search trays, packs, drinks…" aria-label="Search menu items" />
+        </div>
+        <div class="chip-row" id="chips" role="group" aria-label="Filter by category"></div>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <!-- Order Basket -->
+      <aside class="basket sticky-basket" id="basket" aria-label="Your order basket">
+        <div class="basket-head">
+          <h2>Your Order</h2>
+          <button type="button" class="btn-clear" id="clear-btn">Clear</button>
+        </div>
+        <div class="basket-body">
+          <div class="cart-list" id="cart-list"></div>
+
+          <div class="field">
+            <label for="buyer-name">Your name</label>
+            <input type="text" id="buyer-name" placeholder="e.g. Chidinma" />
+          </div>
+
+          <div class="field">
+            <label for="buyer-area">Fulfillment / Abuja area</label>
+            <select id="buyer-area">
+              <option value="Pickup (Wuse II)" data-fee="0">Pickup — Wuse II (Free)</option>
+              <option value="Wuse / Maitama / Utako" data-fee="2500">Wuse / Maitama / Utako (+₦2,500)</option>
+              <option value="Gwarinpa / Jabi / Life Camp" data-fee="3000">Gwarinpa / Jabi / Life Camp (+₦3,000)</option>
+              <option value="Garki / Apo / Asokoro" data-fee="3000">Garki / Apo / Asokoro (+₦3,000)</option>
+              <option value="Lokogoma / Lugbe" data-fee="4000">Lokogoma / Lugbe (+₦4,000)</option>
+              <option value="Other Abuja location (confirm fee)" data-fee="0">Other Abuja location (confirm fee)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="buyer-note">Date / address note (optional)</label>
+            <input type="text" id="buyer-note" placeholder="e.g. Saturday 2pm, Estate Gate 2" />
+          </div>
+
+          <div class="err" id="err" role="alert"></div>
+
+          <div class="totals">
+            <div class="t-line"><span>Items subtotal</span><span class="tabular" id="sub-val">₦0</span></div>
+            <div class="t-line"><span>Est. delivery</span><span class="tabular" id="fee-val">₦0</span></div>
+            <div class="t-line t-grand"><span>Total</span><span class="tabular" id="tot-val">₦0</span></div>
+          </div>
+
+          <button type="button" class="btn btn-wa" id="send-btn">
+            Order on WhatsApp
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="foot">
+      Sample storefront powered by <strong>SaleSlate</strong> · Replace items, WhatsApp number, and areas for any paying client in minutes.
+    </footer>
+  </main>
+
+  <div class="mob-bar" id="mob-bar" aria-live="polite">
+    <div>
+      <div style="font-size:0.75rem; opacity:0.8;" id="mb-count">0 items</div>
+      <div style="font-size:1rem; font-weight:800;" class="tabular" id="mb-tot">₦0</div>
+    </div>
+    <button type="button" id="mb-jump">Review Order →</button>
+  </div>
+
+  <script>
+    /* Edit this single SHOP config to rebrand for any client */
+    const SHOP = {
+      name: "Amina's Kitchen & Trays",
+      initials: "AK",
+      whatsapp: "2348031234567", // demo placeholder — replace with client's 234... number
+      currency: "₦",
+      items: [
+        { id: "i1", name: "Party Jollof Tray (2L)", cat: "Food Trays", desc: "Smoky firewood jollof, serves 5–7", price: 18500 },
+        { id: "i2", name: "Fried Rice Tray (2L)", cat: "Food Trays", desc: "Rich veggies, liver & sweet corn", price: 20500 },
+        { id: "i3", name: "Peppered Chicken Pack (10 pcs)", cat: "Proteins", desc: "Grilled & tossed in spicy sauce", price: 22000 },
+        { id: "i4", name: "Suya Beef Platter", cat: "Proteins", desc: "Sliced grilled beef, onions & yaji", price: 16000 },
+        { id: "i5", name: "Small Chops Box (50 pcs)", cat: "Small Chops", desc: "Samosa, spring rolls, puff-puff & mosaic", price: 19500 },
+        { id: "i6", name: "Small Chops Party Tray (100 pcs)", cat: "Small Chops", desc: "Event-ready assorted tray", price: 36000 },
+        { id: "i7", name: "Signature Meat Pie Box (12)", cat: "Pastries", desc: "Flaky crust, spiced minced beef", price: 12000 },
+        { id: "i8", name: "Chilled Zobo Bottles (Pack of 6)", cat: "Drinks", desc: "Pineapple-ginger, lightly sweetened", price: 7500 },
+        { id: "i9", name: "Tiger Nut Drink (Pack of 6)", cat: "Drinks", desc: "Fresh kunu aya, no preservatives", price: 9000 },
+        { id: "i10", name: "Weekend Family Combo", cat: "Combos", desc: "2L Jollof + 10 Chicken + 6 Zobo", price: 45000 }
+      ]
+    };
+
+    const fmt = (n) => `${SHOP.currency}${Number(n || 0).toLocaleString("en-NG")}`;
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const mono = (n) => { const p = String(n).trim().split(/\s+/); return ((p[0]?.[0]||"") + (p[1]?.[0]||p[0]?.[1]||"")).toUpperCase(); };
+
+    let basket = [];
+    let activeCat = "All";
+
+    // Theme toggle
+    const THEME_KEY = "saleslate_shop_theme";
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+    } catch {}
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const prefDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const next = cur ? (cur === "dark" ? "light" : "dark") : (prefDark ? "light" : "dark");
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(THEME_KEY, next); } catch {}
+    });
+
+    function addItem(id) {
+      const it = SHOP.items.find(x => x.id === id);
+      if (!it) return;
+      const ex = basket.find(x => x.id === id);
+      if (ex) ex.qty += 1; else basket.push({ ...it, qty: 1 });
+      document.getElementById("err").textContent = "";
+      render();
+    }
+
+    function changeQty(id, delta) {
+      const ex = basket.find(x => x.id === id);
+      if (!ex) return;
+      ex.qty += delta;
+      if (ex.qty <= 0) basket = basket.filter(x => x.id !== id);
+      render();
+    }
+
+    function render() {
+      const cats = ["All", ...new Set(SHOP.items.map(i => i.cat))];
+      const chipsEl = document.getElementById("chips");
+      chipsEl.innerHTML = cats.map(c =>
+        `<button type="button" class="chip" aria-pressed="${activeCat === c}" data-cat="${esc(c)}">${esc(c)}</button>`
+      ).join("");
+      chipsEl.querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => {
+        activeCat = b.dataset.cat; render();
+      }));
+
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const filtered = SHOP.items.filter(i => {
+        const mc = activeCat === "All" || i.cat === activeCat;
+        const mq = !q || i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q);
+        return mc && mq;
+      });
+
+      const grid = document.getElementById("grid");
+      grid.innerHTML = filtered.length ? filtered.map(i => {
+        const inB = basket.find(x => x.id === i.id);
+        return `
+          <article class="item ${inB ? "selected" : ""}">
+            <div>
+              <div class="item-top">
+                <span class="mono" aria-hidden="true">${esc(mono(i.name))}</span>
+                ${inB ? `<span class="item-qty tabular">${inB.qty} in bag</span>` : ""}
+              </div>
+              <h3 class="item-name">${esc(i.name)}</h3>
+              <p class="item-desc">${esc(i.desc)}</p>
+            </div>
+            <div class="item-foot">
+              <span class="item-price tabular">${fmt(i.price)}</span>
+              <button type="button" class="add-btn" data-add="${esc(i.id)}">${inB ? "+ Add more" : "+ Add"}</button>
+            </div>
+          </article>
+        `;
+      }).join("") : `<div class="empty" style="grid-column:1/-1;">No items match your search.</div>`;
+
+      grid.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => addItem(b.dataset.add)));
+
+      // Basket
+      const list = document.getElementById("cart-list");
+      list.innerHTML = basket.length ? basket.map(i => `
+        <div class="cart-row">
+          <div style="min-inline-size:0;">
+            <div class="c-name">${esc(i.name)}</div>
+            <div class="c-sub tabular">${fmt(i.price)} × ${i.qty} = ${fmt(i.price * i.qty)}</div>
+          </div>
+          <div class="stepper">
+            <button type="button" data-dec="${esc(i.id)}" aria-label="Decrease ${esc(i.name)}">−</button>
+            <span class="tabular">${i.qty}</span>
+            <button type="button" data-inc="${esc(i.id)}" aria-label="Increase ${esc(i.name)}">+</button>
+          </div>
+        </div>
+      `).join("") : `<div class="empty">Tap "+ Add" on any item to start your order.</div>`;
+
+      list.querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => changeQty(b.dataset.dec, -1)));
+      list.querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => changeQty(b.dataset.inc, 1)));
+
+      const sub = basket.reduce((a, i) => a + i.price * i.qty, 0);
+      const areaSel = document.getElementById("buyer-area");
+      const fee = basket.length ? Number(areaSel.selectedOptions[0]?.dataset.fee || 0) : 0;
+      const total = sub + fee;
+
+      document.getElementById("sub-val").textContent = fmt(sub);
+      document.getElementById("fee-val").textContent = fmt(fee);
+      document.getElementById("tot-val").textContent = fmt(total);
+
+      // Mobile floating bar
+      const count = basket.reduce((a, i) => a + i.qty, 0);
+      document.getElementById("mob-bar").classList.toggle("show", count > 0);
+      document.getElementById("mb-count").textContent = `${count} item${count === 1 ? "" : "s"}`;
+      document.getElementById("mb-tot").textContent = fmt(total);
+    }
+
+    document.getElementById("q").addEventListener("input", render);
+    document.getElementById("buyer-area").addEventListener("change", render);
+    document.getElementById("clear-btn").addEventListener("click", () => { basket = []; render(); });
+    document.getElementById("mb-jump").addEventListener("click", () => {
+      document.getElementById("basket").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("send-btn").addEventListener("click", () => {
+      const err = document.getElementById("err");
+      if (!basket.length) { err.textContent = "Please add at least one item first."; return; }
+      const name = document.getElementById("buyer-name").value.trim();
+      if (!name) {
+        err.textContent = "Please enter your name so we know who's ordering.";
+        document.getElementById("buyer-name").focus();
+        return;
+      }
+      err.textContent = "";
+      const areaSel = document.getElementById("buyer-area");
+      const area = areaSel.value;
+      const fee = Number(areaSel.selectedOptions[0]?.dataset.fee || 0);
+      const note = document.getElementById("buyer-note").value.trim();
+      const sub = basket.reduce((a, i) => a + i.price * i.qty, 0);
+      const total = sub + fee;
+
+      const msg = [
+        `Hello ${SHOP.name}! New order:`,
+        ``,
+        ...basket.map(i => `• ${i.qty}x ${i.name} — ${fmt(i.price * i.qty)}`),
+        ``,
+        `Subtotal: ${fmt(sub)}`,
+        `Delivery (${area}): ${fee > 0 ? fmt(fee) : "Free / TBD"}`,
+        `TOTAL: ${fmt(total)}`,
+        ``,
+        `Name: ${name}`,
+        ...(note ? [`Note/Time: ${note}`] : [])
+      ].join("\n");
+
+      window.open(`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    });
+
+    render();
+  </script>
+</body>
+</html>
