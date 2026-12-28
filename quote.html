@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Get an instant exterior cleaning estimate in 20 seconds and request your preferred date — sample lead-capture quote page." />
+  <title>Instant Quote Estimator — Northline Exterior Care (Sample Demo)</title>
+  <style>
+    /* ============================================================
+       NORTHLINE EXTERIOR CARE — Global USD "Fix-First" Sample Demo
+       Pure Vanilla CSS · Zero external CDNs · Dark/Light adaptive
+       ============================================================ */
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-muted: #edf1f4;
+      --ink: #121820;
+      --ink-secondary: #495665;
+      --ink-tertiary: #647282;
+      --border: #d0d8e0;
+      --border-strong: #8494a4;
+      --accent: #0f4c81;       /* Classic steel blue — grounded trade feel */
+      --accent-hover: #0a3961;
+      --accent-soft: #e7f0f8;
+      --accent-ink: #ffffff;
+      --ok: #0e6f4f;
+      --ok-soft: #e6f4ee;
+      --warn: #8c4d00;
+      --warn-soft: #fdf2e3;
+      --warn-line: #d6a15e;
+      --shadow-sm: 0 1px 2px rgba(15, 24, 34, 0.05);
+      --shadow-md: 0 2px 6px rgba(15, 24, 34, 0.06), 0 10px 26px rgba(15, 24, 34, 0.07);
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --radius-pill: 999px;
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --target: 2.35rem;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @media (pointer: coarse) {
+      :root { --target: 2.75rem; }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f141a;
+        --surface: #161d26;
+        --surface-muted: #1e2733;
+        --ink: #ecf1f6;
+        --ink-secondary: #aab7c5;
+        --ink-tertiary: #8796a6;
+        --border: #2a3542;
+        --border-strong: #566575;
+        --accent: #529be0;
+        --accent-hover: #6db0ee;
+        --accent-soft: #172b40;
+        --accent-ink: #081523;
+        --ok: #3cc292;
+        --ok-soft: #152e25;
+        --warn: #e9aa55;
+        --warn-soft: #2e2416;
+        --warn-line: #8f6327;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+        --shadow-md: 0 4px 18px rgba(0, 0, 0, 0.36);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f141a;
+      --surface: #161d26;
+      --surface-muted: #1e2733;
+      --ink: #ecf1f6;
+      --ink-secondary: #aab7c5;
+      --ink-tertiary: #8796a6;
+      --border: #2a3542;
+      --border-strong: #566575;
+      --accent: #529be0;
+      --accent-hover: #6db0ee;
+      --accent-soft: #172b40;
+      --accent-ink: #081523;
+      --ok: #3cc292;
+      --ok-soft: #152e25;
+      --warn: #e9aa55;
+      --warn-soft: #2e2416;
+      --warn-line: #8f6327;
+      color-scheme: dark;
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-wrap: break-word;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { background: none; border: 0; padding: 0; cursor: pointer; }
+    svg { display: block; flex: none; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+    }
+    .bar-in {
+      max-inline-size: 66rem;
+      margin-inline: auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.65rem; min-inline-size: 0; }
+    .mark {
+      inline-size: 2.15rem;
+      block-size: 2.15rem;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .b-title { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; }
+    .b-sub { font-size: 0.75rem; color: var(--ink-secondary); }
+    .bar-right { display: flex; align-items: center; gap: 0.5rem; }
+    .icon-btn {
+      inline-size: max(2.25rem, var(--target));
+      block-size: max(2.25rem, var(--target));
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--ink-secondary);
+    }
+    .icon-btn:hover { background: var(--surface-muted); color: var(--ink); }
+
+    /* Main */
+    .main {
+      max-inline-size: 66rem;
+      margin-inline: auto;
+      padding: 1.25rem 1rem 3.5rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+    @media (min-width: 640px) {
+      .main { padding: 1.75rem 1.5rem 4rem; }
+    }
+
+    .demo-note {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      padding: 0.6rem 0.9rem;
+      border-radius: var(--radius-md);
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-line);
+      font-size: 0.8125rem;
+    }
+    .demo-note strong { color: var(--warn); }
+
+    .intro {
+      display: grid;
+      gap: 0.45rem;
+      max-inline-size: 46rem;
+    }
+    .intro h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      text-wrap: balance;
+    }
+    .intro p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--ink-secondary);
+      text-wrap: pretty;
+    }
+
+    /* Two-column Estimator */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (min-width: 860px) {
+      .grid { grid-template-columns: minmax(0, 1.45fr) minmax(19rem, 23rem); }
+      .sticky-summary { position: sticky; inset-block-start: 5rem; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 1rem 1.25rem;
+      border-block-end: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .card-head h2 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+    .card-body { padding: 1.25rem; display: grid; gap: 1.35rem; }
+
+    .step-label {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-block-end: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .step-num {
+      inline-size: 1.35rem;
+      block-size: 1.35rem;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Service Select Cards */
+    .svc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+      gap: 0.65rem;
+    }
+    .svc-opt {
+      position: relative;
+      display: grid;
+      gap: 0.25rem;
+      padding: 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: start;
+      transition: border-color 0.14s var(--ease), background 0.14s var(--ease);
+    }
+    .svc-opt:hover { border-color: var(--border-strong); }
+    .svc-opt[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .svc-name { font-size: 0.875rem; font-weight: 700; }
+    .svc-rate { font-size: 0.8125rem; color: var(--ink-secondary); }
+
+    /* Size segmented buttons */
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+      gap: 0.5rem;
+    }
+    .seg-btn {
+      min-block-size: max(2.5rem, var(--target));
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-align: center;
+    }
+    .seg-btn:hover { background: var(--surface-muted); color: var(--ink); }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Check add-ons */
+    .addon-list { display: grid; gap: 0.5rem; }
+    .addon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .addon:hover { background: var(--surface-muted); }
+    .addon-left { display: flex; align-items: center; gap: 0.65rem; font-size: 0.875rem; font-weight: 600; }
+    .addon input { inline-size: 1.1rem; block-size: 1.1rem; accent-color: var(--accent); }
+    .addon-price { font-size: 0.8125rem; font-weight: 700; color: var(--ink-secondary); }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .est-box {
+      padding: 1.35rem 1.25rem;
+      background: var(--surface-muted);
+      border-block-end: 1px solid var(--border);
+    }
+    .est-label { font-size: 0.78rem; font-weight: 700; color: var(--ink-secondary); }
+    .est-range {
+      font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-block-start: 0.25rem;
+    }
+    .est-meta { font-size: 0.8125rem; color: var(--ink-secondary); margin-block-start: 0.35rem; }
+
+    .line-items {
+      padding: 0.95rem 1.25rem;
+      border-block-end: 1px solid var(--border);
+      display: grid;
+      gap: 0.4rem;
+      font-size: 0.8125rem;
+    }
+    .li-row { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--ink-secondary); }
+    .li-row strong { color: var(--ink); }
+
+    .lead-form { padding: 1.25rem; display: grid; gap: 0.8rem; }
+    .field { display: grid; gap: 0.3rem; }
+    .field label { font-size: 0.8125rem; font-weight: 600; color: var(--ink-secondary); }
+    input[type="text"], input[type="email"], input[type="tel"], select {
+      inline-size: 100%;
+      min-block-size: max(2.45rem, var(--target));
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.9rem;
+    }
+    input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 100%;
+      min-block-size: max(2.65rem, var(--target));
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .err { font-size: 0.75rem; font-weight: 600; color: #b42318; min-block-size: 1em; }
+
+    /* Confirmation Dialog */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      inline-size: min(92vw, 28rem);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-md);
+    }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop { background: rgba(8, 15, 22, 0.52); overflow: hidden; overscroll-behavior: contain; }
+    .dlg-body { padding: 1.35rem; display: grid; gap: 0.85rem; }
+    .dlg-body h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+    .ok-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-size: 0.75rem;
+      font-weight: 700;
+      inline-size: fit-content;
+    }
+    .quote-pre {
+      margin: 0;
+      padding: 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+    .dlg-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      padding: 0.85rem 1.35rem;
+      border-block-start: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+    .btn-ghost {
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .foot {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--ink-tertiary);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="bar-in">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        </span>
+        <div>
+          <div class="b-title">Northline Exterior Care</div>
+          <div class="b-sub">Austin, TX · Instant Estimate Demo</div>
+        </div>
+      </div>
+      <div class="bar-right">
+        <button type="button" class="icon-btn" id="theme-btn" aria-label="Toggle dark or light theme">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="demo-note">
+      <span><strong>Sample Quote Page:</strong> Fictional business showing how a local service company replaces "Call for quote" with an instant estimator.</span>
+    </div>
+
+    <section class="intro">
+      <h1>Get your exterior cleaning estimate in 20 seconds</h1>
+      <p>No phone tag and no guesswork. Pick your service, property size, and extras to see an instant ballpark range and request a slot.</p>
+    </section>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>Configure your job</h2>
+          <span style="font-size:0.75rem; color:var(--ink-tertiary);">Updates live</span>
+        </div>
+        <div class="card-body">
+          <!-- Step 1 -->
+          <div>
+            <div class="step-label"><span class="step-num">1</span>Choose service</div>
+            <div class="svc-grid" id="svc-grid" role="group" aria-label="Select service"></div>
+          </div>
+
+          <!-- Step 2 -->
+          <div>
+            <div class="step-label"><span class="step-num">2</span>Property / job size</div>
+            <div class="seg" id="size-seg" role="group" aria-label="Select job size"></div>
+          </div>
+
+          <!-- Step 3 -->
+          <div>
+            <div class="step-label"><span class="step-num">3</span>Optional add-ons</div>
+            <div class="addon-list" id="addon-list"></div>
+          </div>
+
+          <!-- Step 4 -->
+          <div>
+            <div class="step-label"><span class="step-num">4</span>Condition</div>
+            <div class="seg" id="cond-seg" role="group" aria-label="Select surface condition">
+              <button type="button" class="seg-btn" aria-pressed="true" data-cond="1">Standard upkeep</button>
+              <button type="button" class="seg-btn" aria-pressed="false" data-cond="1.2">Heavy buildup (+20%)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary & Lead Capture -->
+      <aside class="summary-card sticky-summary" aria-label="Estimate summary and booking request">
+        <div class="est-box">
+          <div class="est-label">Estimated price range (USD)</div>
+          <div class="est-range tabular" id="est-range">$180 – $220</div>
+          <div class="est-meta" id="est-meta">Est. duration: ~2 hrs · Final price confirmed on site</div>
+        </div>
+
+        <div class="line-items" id="line-items"></div>
+
+        <form class="lead-form" id="lead-form" novalidate>
+          <div class="field">
+            <label for="f-name">Full name</label>
+            <input type="text" id="f-name" placeholder="Jordan Brooks" required />
+          </div>
+          <div class="field">
+            <label for="f-contact">Email or phone</label>
+            <input type="text" id="f-contact" placeholder="jordan@example.com or (512) 555-0192" required />
+          </div>
+          <div class="field">
+            <label for="f-zip">ZIP / area</label>
+            <input type="text" id="f-zip" placeholder="78704" />
+          </div>
+          <div class="err" id="form-err" role="alert"></div>
+          <button type="submit" class="btn-primary">Lock In This Estimate</button>
+        </form>
+      </aside>
+    </div>
+
+    <p class="foot">Sample demo built for service businesses (cleaning, washing, detailing, landscaping, junk removal). Plugs straight into email, SMS, or WhatsApp.</p>
+  </main>
+
+  <dialog id="done-dlg" closedby="any" aria-labelledby="done-h">
+    <div class="dlg-body">
+      <span class="ok-pill">Estimate summary ready</span>
+      <h2 id="done-h">Your quote request preview</h2>
+      <p style="margin:0; font-size:0.875rem; color:var(--ink-secondary);">In a live client setup, submitting sends this exact summary straight to the owner's email, CRM, or SMS/WhatsApp inbox.</p>
+      <pre class="quote-pre" id="done-pre"></pre>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn-ghost" id="copy-btn">Copy Summary</button>
+      <button type="button" class="btn-ghost" id="close-dlg">Close</button>
+    </div>
+  </dialog>
+
+  <script>
+    const SERVICES = [
+      { id: "house", name: "House Soft Wash", base: 240, hrs: 2.5, desc: "Siding, soffits & trim" },
+      { id: "driveway", name: "Driveway Pressure Wash", base: 165, hrs: 1.5, desc: "Concrete, pavers or stone" },
+      { id: "roof", name: "Roof Moss & Wash", base: 340, hrs: 3.5, desc: "Low-pressure safe rinse" },
+      { id: "bundle", name: "Full Exterior Bundle", base: 420, hrs: 4.5, desc: "House + driveway + walkway" }
+    ];
+
+    const SIZES = [
+      { id: "sm", label: "Small (<1,500 sqft)", mult: 1.0, hrs: 0 },
+      { id: "md", label: "Medium (1,500–2,500)", mult: 1.35, hrs: 0.75 },
+      { id: "lg", label: "Large (2,500+ sqft)", mult: 1.75, hrs: 1.5 }
+    ];
+
+    const ADDONS = [
+      { id: "gutters", name: "Gutter clearing & flush", price: 95 },
+      { id: "patio", name: "Back patio / deck rinse", price: 75 },
+      { id: "windows", name: "Exterior window rinse", price: 85 },
+      { id: "rust", name: "Oil / rust spot treatment", price: 60 }
+    ];
+
+    let svcId = "house";
+    let sizeId = "sm";
+    let condMult = 1.0;
+    let selectedAddons = new Set();
+
+    // Theme
+    const THEME_KEY = "northline_demo_theme";
+    try {
+      const t = localStorage.getItem(THEME_KEY);
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch {}
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const prefDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const next = cur ? (cur === "dark" ? "light" : "dark") : (prefDark ? "light" : "dark");
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(THEME_KEY, next); } catch {}
+    });
+
+    const usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
+
+    function calc() {
+      const svc = SERVICES.find(s => s.id === svcId);
+      const sz = SIZES.find(z => z.id === sizeId);
+      const baseScaled = Math.round(svc.base * sz.mult);
+      const condAdj = Math.round(baseScaled * (condMult - 1));
+      const addonsTotal = ADDONS.filter(a => selectedAddons.has(a.id)).reduce((sum, a) => sum + a.price, 0);
+      const mid = baseScaled + condAdj + addonsTotal;
+      const low = Math.round((mid * 0.92) / 5) * 5;
+      const high = Math.round((mid * 1.1) / 5) * 5;
+      const hrs = (svc.hrs + sz.hrs + selectedAddons.size * 0.35).toFixed(1).replace(/\.0$/, "");
+      return { svc, sz, baseScaled, condAdj, addonsTotal, low, high, hrs };
+    }
+
+    function render() {
+      document.getElementById("svc-grid").innerHTML = SERVICES.map(s => `
+        <button type="button" class="svc-opt" aria-pressed="${s.id === svcId}" data-svc="${s.id}">
+          <span class="svc-name">${s.name}</span>
+          <span class="svc-rate">${s.desc} · from ${usd(s.base)}</span>
+        </button>
+      `).join("");
+      document.querySelectorAll("[data-svc]").forEach(b => b.addEventListener("click", () => {
+        svcId = b.dataset.svc; render();
+      }));
+
+      document.getElementById("size-seg").innerHTML = SIZES.map(z => `
+        <button type="button" class="seg-btn" aria-pressed="${z.id === sizeId}" data-sz="${z.id}">${z.label}</button>
+      `).join("");
+      document.querySelectorAll("[data-sz]").forEach(b => b.addEventListener("click", () => {
+        sizeId = b.dataset.sz; render();
+      }));
+
+      document.getElementById("addon-list").innerHTML = ADDONS.map(a => `
+        <label class="addon">
+          <span class="addon-left">
+            <input type="checkbox" value="${a.id}" ${selectedAddons.has(a.id) ? "checked" : ""} />
+            <span>${a.name}</span>
+          </span>
+          <span class="addon-price tabular">+${usd(a.price)}</span>
+        </label>
+      `).join("");
+      document.querySelectorAll("#addon-list input").forEach(cb => cb.addEventListener("change", () => {
+        if (cb.checked) selectedAddons.add(cb.value); else selectedAddons.delete(cb.value);
+        renderSummary();
+      }));
+
+      document.querySelectorAll("[data-cond]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.cond) === condMult)));
+      renderSummary();
+    }
+
+    function renderSummary() {
+      const c = calc();
+      document.getElementById("est-range").textContent = `${usd(c.low)} – ${usd(c.high)}`;
+      document.getElementById("est-meta").textContent = `Est. duration: ~${c.hrs} hrs · Confirmed before work begins`;
+
+      const lines = [
+        `<div class="li-row"><span>${c.svc.name} (${c.sz.label})</span><strong class="tabular">${usd(c.baseScaled)}</strong></div>`
+      ];
+      if (c.condAdj > 0) lines.push(`<div class="li-row"><span>Heavy buildup adjustment</span><strong class="tabular">+${usd(c.condAdj)}</strong></div>`);
+      for (const a of ADDONS) {
+        if (selectedAddons.has(a.id)) {
+          lines.push(`<div class="li-row"><span>${a.name}</span><strong class="tabular">+${usd(a.price)}</strong></div>`);
+        }
+      }
+      document.getElementById("line-items").innerHTML = lines.join("");
+    }
+
+    document.querySelectorAll("[data-cond]").forEach(b => b.addEventListener("click", () => {
+      condMult = Number(b.dataset.cond);
+      document.querySelectorAll("[data-cond]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      renderSummary();
+    }));
+
+    const dlg = document.getElementById("done-dlg");
+    document.getElementById("lead-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("f-name").value.trim();
+      const contact = document.getElementById("f-contact").value.trim();
+      const zip = document.getElementById("f-zip").value.trim() || "Not given";
+      const err = document.getElementById("form-err");
+      if (!name || !contact) {
+        err.textContent = "Please enter your name and email or phone.";
+        return;
+      }
+      err.textContent = "";
+      const c = calc();
+      const extras = ADDONS.filter(a => selectedAddons.has(a.id)).map(a => a.name).join(", ") || "None";
+      document.getElementById("done-pre").textContent = [
+        `NEW ESTIMATE REQUEST`,
+        `Name: ${name}`,
+        `Contact: ${contact}`,
+        `ZIP / Area: ${zip}`,
+        `Service: ${c.svc.name}`,
+        `Size: ${c.sz.label}`,
+        `Condition: ${condMult > 1 ? "Heavy buildup" : "Standard"}`,
+        `Add-ons: ${extras}`,
+        `Estimate Range: ${usd(c.low)} – ${usd(c.high)}`
+      ].join("\n");
+      dlg.showModal();
+    });
+
+    document.getElementById("close-dlg").addEventListener("click", () => dlg.close());
+    document.getElementById("copy-btn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById("done-pre").textContent);
+        document.getElementById("copy-btn").textContent = "Copied!";
+        setTimeout(() => document.getElementById("copy-btn").textContent = "Copy Summary", 1800);
+      } catch {}
+    });
+
+    render();
+  </script>
+</body>
+</html>
