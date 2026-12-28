@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="SaleSlate Report — turn messy CSV and spreadsheet exports into a clean sales, expense, and profit dashboard 100% privately in your browser." />
+  <title>SaleSlate Report — Spreadsheet to Clean Dashboard Demo</title>
+  <style>
+    /* ============================================================
+       SALESLATE REPORT — Spreadsheet Cleanup -> Live Dashboard
+       Pure Vanilla CSS · Zero CDNs · 100% client-side privacy
+       ============================================================ */
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface-muted: #f1f0eb;
+      --ink: #141917;
+      --ink-secondary: #4a5450;
+      --ink-tertiary: #66706b;
+      --border: #d5d8d3;
+      --border-strong: #8d9691;
+      --accent: #0c6b4d;
+      --accent-hover: #09523b;
+      --accent-soft: #e6f2ed;
+      --accent-ink: #ffffff;
+      --series-exp: #c44036;
+      --series-exp-soft: #fceceb;
+      --warn: #9a5200;
+      --warn-soft: #fcf2e3;
+      --warn-line: #d9a05b;
+      --ok: #0e6f4f;
+      --ok-soft: #e6f4ee;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 20, 0.05);
+      --shadow-md: 0 2px 6px rgba(17, 24, 20, 0.06), 0 10px 26px rgba(17, 24, 20, 0.06);
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --radius-pill: 999px;
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --target: 2.25rem;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @media (pointer: coarse) {
+      :root { --target: 2.75rem; }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #101412;
+        --surface: #171c19;
+        --surface-muted: #202723;
+        --ink: #eef1ef;
+        --ink-secondary: #aeb7b2;
+        --ink-tertiary: #8d9791;
+        --border: #2c3530;
+        --border-strong: #5c6761;
+        --accent: #2db384;
+        --accent-hover: #44c597;
+        --accent-soft: #152e25;
+        --accent-ink: #071912;
+        --series-exp: #f07b72;
+        --series-exp-soft: #311a19;
+        --warn: #e9aa55;
+        --warn-soft: #2e2416;
+        --warn-line: #8f6327;
+        --ok: #3cc292;
+        --ok-soft: #152e25;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+        --shadow-md: 0 4px 18px rgba(0, 0, 0, 0.34);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #101412;
+      --surface: #171c19;
+      --surface-muted: #202723;
+      --ink: #eef1ef;
+      --ink-secondary: #aeb7b2;
+      --ink-tertiary: #8d9791;
+      --border: #2c3530;
+      --border-strong: #5c6761;
+      --accent: #2db384;
+      --accent-hover: #44c597;
+      --accent-soft: #152e25;
+      --accent-ink: #071912;
+      --series-exp: #f07b72;
+      --series-exp-soft: #311a19;
+      --warn: #e9aa55;
+      --warn-soft: #2e2416;
+      --warn-line: #8f6327;
+      --ok: #3cc292;
+      --ok-soft: #152e25;
+      color-scheme: dark;
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-wrap: break-word;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { background: none; border: 0; padding: 0; cursor: pointer; }
+    svg { display: block; flex: none; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+    }
+    .bar-in {
+      max-inline-size: 72rem;
+      margin-inline: auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.6rem; min-inline-size: 0; text-decoration: none; color: inherit; }
+    .mark {
+      inline-size: 2rem;
+      block-size: 2rem;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .b-title { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; }
+    .b-sub { font-size: 0.75rem; color: var(--ink-secondary); }
+    .bar-actions { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+
+    /* Main */
+    .main {
+      max-inline-size: 72rem;
+      margin-inline: auto;
+      padding: 1.5rem 1rem 4rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+    @media (min-width: 640px) { .main { padding: 1.75rem 1.5rem 4rem; } }
+
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+    }
+    .head h1 {
+      margin: 0;
+      font-size: clamp(1.4rem, 1.15rem + 1vw, 1.95rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      text-wrap: balance;
+    }
+    .head p {
+      margin: 0.3rem 0 0;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      max-inline-size: 56ch;
+      text-wrap: pretty;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-block-size: max(2.25rem, var(--target));
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 0.12s var(--ease);
+    }
+    .btn:hover { background: var(--surface-muted); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-icon { inline-size: max(2.25rem, var(--target)); padding: 0; }
+
+    select, input[type="search"] {
+      min-block-size: max(2.25rem, var(--target));
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 0.875rem;
+    }
+
+    /* Privacy + Upload Strip */
+    .drop-card {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+    }
+    .drop-card.is-over { border-color: var(--accent); background: var(--accent-soft); }
+    .drop-info { display: flex; align-items: center; gap: 0.75rem; min-inline-size: 0; flex: 1 1 18rem; }
+    .drop-title { font-size: 0.875rem; font-weight: 700; }
+    .drop-sub { font-size: 0.78rem; color: var(--ink-secondary); }
+    .drop-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      min-inline-size: 0;
+    }
+    .card-head {
+      padding: 0.9rem 1.25rem;
+      border-block-end: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 0.75rem;
+    }
+    .card-head h2 { margin: 0; font-size: 0.9375rem; font-weight: 700; }
+    .card-body { padding: 1.25rem; }
+
+    /* Pulse Summary */
+    .pulse { display: grid; grid-template-columns: 1fr; }
+    @media (min-width: 760px) { .pulse { grid-template-columns: 1.4fr 1fr; } }
+    .pulse-main { padding: 1.35rem 1.5rem; display: grid; gap: 0.8rem; }
+    .p-label { font-size: 0.78rem; font-weight: 700; color: var(--ink-secondary); }
+    .p-fig { font-size: clamp(2rem, 1.4rem + 2vw, 2.6rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
+    .p-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; font-size: 0.85rem; color: var(--ink-secondary); }
+    .p-meta strong { color: var(--ink); }
+    .pulse-side {
+      border-block-start: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @media (min-width: 760px) {
+      .pulse-side { border-block-start: 0; border-inline-start: 1px solid var(--border); }
+    }
+    .stat-box { padding: 1.15rem 1.25rem; display: grid; align-content: center; gap: 0.2rem; }
+    .stat-box:nth-child(2) { border-inline-start: 1px solid var(--border); }
+    .stat-box:nth-child(3) { border-block-start: 1px solid var(--border); }
+    .stat-box:nth-child(4) { border-block-start: 1px solid var(--border); border-inline-start: 1px solid var(--border); }
+    .stat-val { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    .is-exp { color: var(--series-exp); }
+    .is-ok { color: var(--ok); }
+    .is-warn { color: var(--warn); }
+
+    /* Charts Grid */
+    .split { display: grid; grid-template-columns: 1fr; gap: 1.25rem; align-items: start; }
+    @media (min-width: 860px) { .split { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } }
+
+    .legend { display: flex; gap: 1rem; font-size: 0.78rem; color: var(--ink-secondary); }
+    .leg-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .sw { inline-size: 0.65rem; block-size: 0.65rem; border-radius: 2px; }
+
+    .chart-wrap { inline-size: 100%; overflow-x: auto; }
+    .bar-chart { display: block; inline-size: 100%; min-inline-size: 20rem; block-size: auto; }
+
+    .cat-list { display: grid; gap: 0.8rem; }
+    .cat-row { display: grid; gap: 0.3rem; }
+    .cat-top { display: flex; justify-content: space-between; font-size: 0.8125rem; font-weight: 600; }
+    .cat-track { block-size: 0.5rem; border-radius: var(--radius-pill); background: var(--surface-muted); overflow: hidden; }
+    .cat-fill { block-size: 100%; border-radius: var(--radius-pill); background: var(--accent); }
+
+    /* Cleanup Log Strip */
+    .clean-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 0.75rem;
+    }
+    .clean-item {
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+    .clean-item strong { display: block; font-size: 1.15rem; font-weight: 800; }
+    .clean-item span { font-size: 0.78rem; color: var(--ink-secondary); }
+
+    /* Responsive Table */
+    .table-wrapper { overflow: auto; max-inline-size: 100%; max-block-size: 28rem; container-type: inline-size; }
+    table { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.84rem; }
+    thead { position: sticky; inset-block-start: 0; background: var(--surface-muted); z-index: 1; }
+    th, td { padding: 0.65rem 1rem; border-block-end: 1px solid var(--border); text-align: start; vertical-align: middle; }
+    thead th { font-size: 0.75rem; font-weight: 700; color: var(--ink-secondary); white-space: nowrap; }
+    tbody tr:last-child td, tbody tr:last-child th { border-block-end: 0; }
+    tbody tr:hover td, tbody tr:hover th { background: var(--surface-muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.14rem 0.5rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .b-in { background: var(--ok-soft); color: var(--ok); }
+    .b-out { background: var(--series-exp-soft); color: var(--series-exp); }
+    .b-flag { background: var(--warn-soft); color: var(--warn); }
+
+    @container (inline-size < 34rem) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tbody tr { margin: 0.65rem; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+      tbody td, tbody th { display: flex; justify-content: space-between; gap: 0.75rem; }
+      tbody td::before { content: attr(data-label); font-size: 0.75rem; font-weight: 600; color: var(--ink-tertiary); }
+    }
+
+    #toast {
+      position: fixed;
+      inset: auto 1rem 1rem auto;
+      z-index: 50;
+      padding: 0.6rem 0.95rem;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: var(--surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="bar-in">
+      <a class="brand" href="./index.html">
+        <span class="mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="5" width="16" height="4" rx="1.2" fill="currentColor"/>
+            <rect x="4" y="11.5" width="11" height="3.5" rx="1.2" fill="currentColor" opacity="0.82"/>
+            <rect x="4" y="17.5" width="16" height="2.2" rx="1.1" fill="currentColor" opacity="0.55"/>
+          </svg>
+        </span>
+        <div>
+          <div class="b-title">SaleSlate Report</div>
+          <div class="b-sub">Spreadsheet Cleanup → Live Dashboard</div>
+        </div>
+      </a>
+      <div class="bar-actions">
+        <select id="currency-sel" aria-label="Display currency">
+          <option value="$">$ USD</option>
+          <option value="£">£ GBP</option>
+          <option value="₦">₦ NGN</option>
+        </select>
+        <button type="button" class="btn btn-icon" id="theme-btn" aria-label="Toggle dark or light theme">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="head">
+      <div>
+        <h1>Messy spreadsheet in. Clean profit report out.</h1>
+        <p>Sample demo showing how raw CSV/Excel exports (duplicates, inconsistent symbols, blank cells) become an executive dashboard and clean export—100% locally in your browser.</p>
+      </div>
+      <div class="bar-actions">
+        <button type="button" class="btn" id="toggle-raw-btn">Show raw issues</button>
+        <button type="button" class="btn btn-primary" id="download-csv-btn">Download cleaned CSV</button>
+      </div>
+    </div>
+
+    <!-- Drop / Upload Strip -->
+    <div class="drop-card" id="drop-zone">
+      <div class="drop-info">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <div>
+          <div class="drop-title" id="file-status">Loaded: Sample Small-Business Ledger (20 messy rows → cleaned)</div>
+          <div class="drop-sub">Privacy-first: drop any CSV with Date, Category, Description, Type (Income/Expense), and Amount. Nothing leaves your computer.</div>
+        </div>
+      </div>
+      <div class="drop-actions">
+        <label class="btn" style="cursor:pointer;">
+          Upload CSV
+          <input type="file" id="csv-input" accept=".csv,text/csv" hidden />
+        </label>
+        <button type="button" class="btn" id="load-sample-btn">Reset sample</button>
+      </div>
+    </div>
+
+    <!-- Pulse Summary -->
+    <section class="card pulse" id="pulse" aria-label="Financial summary"></section>
+
+    <!-- Charts -->
+    <div class="split">
+      <section class="card">
+        <div class="card-head">
+          <h2>Income vs. Expenses by Month</h2>
+          <div class="legend">
+            <span class="leg-item"><span class="sw" style="background:var(--accent);"></span>Income</span>
+            <span class="leg-item"><span class="sw" style="background:var(--series-exp);"></span>Expenses</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap" id="chart-wrap"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Top Revenue Categories</h2>
+        </div>
+        <div class="card-body">
+          <div class="cat-list" id="cat-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Data Cleanup Audit -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Cleanup Audit</h2>
+        <span style="font-size:0.78rem; color:var(--ink-secondary);">What was automatically caught & standardized</span>
+      </div>
+      <div class="card-body">
+        <div class="clean-grid" id="clean-grid"></div>
+      </div>
+    </section>
+
+    <!-- Cleaned Table -->
+    <section class="card">
+      <div class="card-head">
+        <h2 id="table-title">Cleaned Transactions</h2>
+        <div class="bar-actions">
+          <input type="search" id="search-inp" placeholder="Search description or category…" aria-label="Search transactions" style="min-inline-size:14rem;" />
+          <select id="type-filter" aria-label="Filter type">
+            <option value="all">All rows</option>
+            <option value="Income">Income only</option>
+            <option value="Expense">Expenses only</option>
+          </select>
+        </div>
+      </div>
+      <div tabindex="0" role="region" aria-label="Transactions table" class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    const SAMPLE_RAW = [
+      ["Date", "Category", "Description", "Type", "Amount"],
+      ["2026-09-03", "  Retail Sales ", "Online order #1041", "income", "$1,240.00"],
+      ["2026-09-05", "Suppliers", "Packaging cartons", "expense", "310"],
+      ["2026-09-09", "Services", "Custom setup - Client A", "INCOME", "850.50"],
+      ["2026-09-09", "Services", "Custom setup - Client A", "INCOME", "850.50"], // duplicate
+      ["2026-09-14", "Ads", "Local search boost", "Expense", "$195.00"],
+      ["2026-09-18", "retail sales", "Walk-in invoice #1044", "Income", "960"],
+      ["2026-09-24", "Software", "Hosting & tools", "expense", "$68.00"],
+      ["2026-10-02", "Services", "Monthly care retainer", "Income", "1,400"],
+      ["2026-10-06", "Wholesale", "Bulk order #201", "income", "$2,150.00"],
+      ["2026-10-10", "Suppliers", "Raw stock restock", "expense", "$640.00"],
+      ["2026-10-14", "Shipping", "Courier dispatches", "Expense", "220"],
+      ["2026-10-19", "retail sales", "Weekend sale batch", "INCOME", "1,120.00"],
+      ["2026-10-25", "  shipping ", "Urgent delivery fee", "expense", "$95.00"],
+      ["2026-11-01", "Services", "Custom setup - Client B", "income", "$1,290.00"],
+      ["2026-11-05", "Wholesale", "Repeat bulk #209", "Income", "1,850"],
+      ["2026-11-05", "Wholesale", "Repeat bulk #209", "Income", "1,850"], // duplicate
+      ["2026-11-11", "Suppliers", "Restock materials", "EXPENSE", "580"],
+      ["", "Ads", "Social promo (missing date)", "expense", "$140.00"], // blank date
+      ["2026-11-22", "Retail Sales", "Holiday promo orders", "income", "1,680.00"],
+      ["2026-11-27", "Software", "Domain & email renewal", "expense", "54.00"]
+    ];
+
+    let currency = "$";
+    let showRaw = false;
+    let dataset = processRows(SAMPLE_RAW);
+
+    const fmt = (n) => `${currency}${Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+    const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+    function ping(msg) {
+      const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false;
+      clearTimeout(ping._t); ping._t = setTimeout(() => t.hidden = true, 2800);
+    }
+
+    // Theme
+    const THEME_KEY = "saleslate_report_theme";
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+    } catch {}
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const prefDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const next = cur ? (cur === "dark" ? "light" : "dark") : (prefDark ? "light" : "dark");
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(THEME_KEY, next); } catch {}
+    });
+
+    // Basic CSV parser (handles quoted commas)
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cur = "", inQ = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"') {
+          if (inQ && next === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === "," && !inQ) {
+          row.push(cur); cur = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQ) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(cur); cur = "";
+          if (row.some(c => c.trim() !== "")) rows.push(row);
+          row = [];
+        } else {
+          cur += ch;
+        }
+      }
+      row.push(cur);
+      if (row.some(c => c.trim() !== "")) rows.push(row);
+      return rows;
+    }
+
+    function titleCase(str) {
+      return String(str || "Uncategorized").trim().replace(/\s+/g, " ")
+        .toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function parseAmount(raw) {
+      const cleaned = String(raw ?? "").replace(/[$£€₦,\s]/g, "");
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : Math.abs(num);
+    }
+
+    function processRows(rows) {
+      const headers = (rows[0] || []).map(h => h.toLowerCase().trim());
+      const findCol = (keys, fallback) => {
+        const i = headers.findIndex(h => keys.some(k => h.includes(k)));
+        return i >= 0 ? i : fallback;
+      };
+      const iDate = findCol(["date", "day", "month"], 0);
+      const iCat = findCol(["cat", "group", "dept"], 1);
+      const iDesc = findCol(["desc", "item", "note", "name"], 2);
+      const iType = findCol(["type", "kind", "flow"], 3);
+      const iAmt = findCol(["amount", "total", "price", "value"], 4);
+
+      const seen = new Set();
+      const rawRows = [];
+      const cleanRows = [];
+      let dupes = 0, fixedText = 0, fixedCurrency = 0, missingDates = 0;
+
+      for (let r = 1; r < rows.length; r++) {
+        const cols = rows[r];
+        if (!cols || !cols.some(c => String(c || "").trim())) continue;
+
+        const rDate = String(cols[iDate] ?? "").trim();
+        const rCat = String(cols[iCat] ?? "");
+        const rDesc = String(cols[iDesc] ?? "").trim() || "Transaction";
+        const rType = String(cols[iType] ?? "").trim();
+        const rAmt = String(cols[iAmt] ?? "").trim();
+
+        const cCat = titleCase(rCat);
+        const cType = /exp|out|cost|debit|spend/i.test(rType) ? "Expense" : "Income";
+        const cAmt = parseAmount(rAmt);
+        const cDate = rDate || "Missing";
+
+        if (rCat !== cCat) fixedText++;
+        if (/[$£€₦,]/.test(rAmt)) fixedCurrency++;
+        if (!rDate) missingDates++;
+
+        const sig = `${cDate}|${cCat}|${rDesc.toLowerCase()}|${cType}|${cAmt}`;
+        const isDup = seen.has(sig);
+        rawRows.push({
+          date: rDate || "—", category: rCat, desc: rDesc, type: rType || "—", amountRaw: rAmt,
+          amount: cAmt, normType: cType, note: isDup ? "Duplicate" : !rDate ? "Missing date" : (rCat !== cCat || /[$£€₦,]/.test(rAmt)) ? "Normalized" : "Clean"
+        });
+
+        if (isDup) { dupes++; continue; }
+        seen.add(sig);
+        cleanRows.push({
+          date: cDate, category: cCat, desc: rDesc, type: cType, amount: cAmt,
+          note: !rDate ? "Flagged date" : "Clean"
+        });
+      }
+
+      return {
+        rawRows, cleanRows,
+        audit: { totalIn: rawRows.length, totalOut: cleanRows.length, dupes, fixedText, fixedCurrency, missingDates }
+      };
+    }
+
+    function render() {
+      const { cleanRows, rawRows, audit } = dataset;
+      const income = cleanRows.filter(r => r.type === "Income").reduce((a, r) => a + r.amount, 0);
+      const expense = cleanRows.filter(r => r.type === "Expense").reduce((a, r) => a + r.amount, 0);
+      const net = income - expense;
+      const margin = income > 0 ? Math.round((net / income) * 100) : 0;
+
+      document.getElementById("pulse").innerHTML = `
+        <div class="pulse-main">
+          <div>
+            <div class="p-label">Net profit (cleaned ledger)</div>
+            <div class="p-fig tabular ${net >= 0 ? "is-ok" : "is-exp"}">${fmt(net)}</div>
+            <div class="p-meta">
+              <span><strong>${margin}%</strong> profit margin</span>
+              <span><strong>${audit.totalOut}</strong> verified rows (${audit.dupes} duplicate${audit.dupes === 1 ? "" : "s"} removed)</span>
+            </div>
+          </div>
+        </div>
+        <div class="pulse-side">
+          <div class="stat-box"><div class="p-label">Total income</div><div class="stat-val tabular is-ok">${fmt(income)}</div></div>
+          <div class="stat-box"><div class="p-label">Total expenses</div><div class="stat-val tabular is-exp">${fmt(expense)}</div></div>
+          <div class="stat-box"><div class="p-label">Avg income row</div><div class="stat-val tabular">${fmt(income / Math.max(1, cleanRows.filter(r=>r.type==="Income").length))}</div></div>
+          <div class="stat-box"><div class="p-label">Issues caught</div><div class="stat-val tabular is-warn">${audit.dupes + audit.fixedText + audit.fixedCurrency + audit.missingDates}</div></div>
+        </div>
+      `;
+
+      // Monthly SVG chart
+      const months = new Map();
+      for (const r of cleanRows) {
+        const key = /^\d{4}-\d{2}/.test(r.date) ? r.date.slice(0, 7) : "Undated";
+        if (!months.has(key)) months.set(key, { inc: 0, exp: 0 });
+        if (r.type === "Income") months.get(key).inc += r.amount;
+        else months.get(key).exp += r.amount;
+      }
+      const mEntries = [...months.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+      const maxVal = Math.max(1, ...mEntries.flatMap(([, v]) => [v.inc, v.exp]));
+      const W = 540, H = 220, padL = 56, padB = 34, padT = 16;
+      const plotW = W - padL - 16, plotH = H - padT - padB;
+      const gW = plotW / Math.max(1, mEntries.length);
+
+      const bars = mEntries.map(([m, v], i) => {
+        const x0 = padL + i * gW + gW * 0.18;
+        const bw = Math.min(34, gW * 0.28);
+        const hInc = (v.inc / maxVal) * plotH;
+        const hExp = (v.exp / maxVal) * plotH;
+        const lbl = m === "Undated" ? "Undated" : new Date(m + "-02").toLocaleDateString(undefined, { month: "short", year: "2-digit" });
+        return `
+          <rect x="${x0}" y="${padT + plotH - hInc}" width="${bw}" height="${Math.max(2, hInc)}" rx="4" fill="var(--accent)" />
+          <rect x="${x0 + bw + 6}" y="${padT + plotH - hExp}" width="${bw}" height="${Math.max(2, hExp)}" rx="4" fill="var(--series-exp)" />
+          <text x="${x0 + bw + 3}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--ink-secondary)">${esc(lbl)}</text>
+        `;
+      }).join("");
+
+      const gridLines = [0, 0.5, 1].map(f => {
+        const y = padT + plotH * (1 - f);
+        const val = Math.round(maxVal * f);
+        const short = val >= 1000 ? `${currency}${(val / 1000).toFixed(1).replace(/\.0$/, "")}k` : `${currency}${val}`;
+        return `
+          <line x1="${padL}" y1="${y}" x2="${W - 12}" y2="${y}" stroke="var(--border)" stroke-dasharray="${f === 0 ? "0" : "3 3"}" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink-tertiary)">${esc(short)}</text>
+        `;
+      }).join("");
+
+      document.getElementById("chart-wrap").innerHTML = `
+        <svg class="bar-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly income and expenses bar chart">
+          ${gridLines}
+          ${bars}
+        </svg>
+      `;
+
+      // Top Categories
+      const catMap = new Map();
+      for (const r of cleanRows) {
+        if (r.type !== "Income") continue;
+        catMap.set(r.category, (catMap.get(r.category) || 0) + r.amount);
+      }
+      const cats = [...catMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+      document.getElementById("cat-list").innerHTML = cats.length ? cats.map(([name, val]) => {
+        const pct = income > 0 ? Math.round((val / income) * 100) : 0;
+        return `
+          <div class="cat-row">
+            <div class="cat-top"><span>${esc(name)}</span><span class="tabular">${fmt(val)} (${pct}%)</span></div>
+            <div class="cat-track"><div class="cat-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("") : `<div style="font-size:0.85rem; color:var(--ink-secondary);">No income rows found.</div>`;
+
+      // Audit strip
+      document.getElementById("clean-grid").innerHTML = [
+        [audit.dupes, "Duplicate rows removed"],
+        [audit.fixedText, "Category labels standardized"],
+        [audit.fixedCurrency, "Currency strings normalized"],
+        [audit.missingDates, "Rows flagged (missing date)"]
+      ].map(([n, l]) => `<div class="clean-item"><strong class="tabular">${n}</strong><span>${l}</span></div>`).join("");
+
+      // Table
+      const q = document.getElementById("search-inp").value.trim().toLowerCase();
+      const flt = document.getElementById("type-filter").value;
+      const src = showRaw ? rawRows : cleanRows;
+      document.getElementById("table-title").textContent = showRaw ? "Raw Rows (Before Deduplication)" : "Cleaned Transactions";
+      document.getElementById("toggle-raw-btn").textContent = showRaw ? "Show cleaned view" : "Show raw issues";
+
+      const filtered = src.filter(r => {
+        const t = showRaw ? r.normType : r.type;
+        const mf = flt === "all" || t === flt;
+        const mq = !q || r.desc.toLowerCase().includes(q) || r.category.toLowerCase().includes(q);
+        return mf && mq;
+      });
+
+      document.getElementById("tbody").innerHTML = filtered.map(r => {
+        const isInc = (showRaw ? r.normType : r.type) === "Income";
+        const badgeCls = r.note === "Clean" ? (isInc ? "b-in" : "b-out") : "b-flag";
+        return `
+          <tr>
+            <th class="tabular">${esc(r.date)}</th>
+            <td data-label="Category">${esc(r.category)}</td>
+            <td data-label="Description">${esc(r.desc)}</td>
+            <td data-label="Type"><span class="badge ${isInc ? "b-in" : "b-out"}">${esc(showRaw ? r.type : r.type)}</span></td>
+            <td data-label="Amount" class="tabular"><strong>${showRaw ? esc(r.amountRaw) : fmt(r.amount)}</strong></td>
+            <td data-label="Status"><span class="badge ${badgeCls}">${esc(r.note)}</span></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6" style="text-align:center; padding:1.5rem; color:var(--ink-secondary);">No matching rows.</td></tr>`;
+    }
+
+    document.getElementById("currency-sel").addEventListener("change", (e) => { currency = e.target.value; render(); });
+    document.getElementById("search-inp").addEventListener("input", render);
+    document.getElementById("type-filter").addEventListener("change", render);
+    document.getElementById("toggle-raw-btn").addEventListener("click", () => { showRaw = !showRaw; render(); });
+
+    function loadCSVText(text, label) {
+      const rows = parseCSV(text);
+      if (rows.length < 2) { ping("CSV needs a header row and at least 1 data row."); return; }
+      dataset = processRows(rows);
+      document.getElementById("file-status").textContent = `Loaded: ${label} (${dataset.audit.totalIn} rows → ${dataset.audit.totalOut} clean)`;
+      render();
+      ping(`Cleaned ${dataset.audit.totalIn} rows.`);
+    }
+
+    document.getElementById("csv-input").addEventListener("change", (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => loadCSVText(String(r.result), f.name);
+      r.readAsText(f);
+      e.target.value = "";
+    });
+
+    const dz = document.getElementById("drop-zone");
+    ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add("is-over"); }));
+    ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("is-over"); }));
+    dz.addEventListener("drop", (e) => {
+      const f = e.dataTransfer.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => loadCSVText(String(r.result), f.name);
+      r.readAsText(f);
+    });
+
+    document.getElementById("load-sample-btn").addEventListener("click", () => {
+      dataset = processRows(SAMPLE_RAW);
+      document.getElementById("file-status").textContent = "Loaded: Sample Small-Business Ledger (20 messy rows → cleaned)";
+      render();
+      ping("Sample ledger restored.");
+    });
+
+    document.getElementById("download-csv-btn").addEventListener("click", () => {
+      const escCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = [
+        ["Date", "Category", "Description", "Type", "Amount", "Status"].join(","),
+        ...dataset.cleanRows.map(r => [r.date, r.category, r.desc, r.type, r.amount, r.note].map(escCell).join(","))
+      ].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `saleslate-cleaned-${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      ping("Cleaned CSV downloaded.");
+    });
+
+    render();
+  </script>
+</body>
+</html>
